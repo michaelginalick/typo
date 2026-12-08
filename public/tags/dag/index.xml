@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>DAG on Me</title>
+		<link>http://localhost:1313/tags/dag/</link>
+		<description>Recent content in DAG on Me</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Thu, 03 Dec 2026 20:26:49 -0600</lastBuildDate>
+		
+			<atom:link href="http://localhost:1313/tags/dag/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>DAG</title>
+				<link>http://localhost:1313/posts/dag/</link>
+				<pubDate>Thu, 03 Dec 2026 20:26:49 -0600</pubDate>
+				<guid>http://localhost:1313/posts/dag/</guid>
+				<description>A DAG in the wild</description>
+			</item>
+	</channel>
+</rss>

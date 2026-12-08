@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en-us"
+  dir="ltr">
+
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+<meta name="viewport" content="width=device-width"><meta name="description" content="A DAG as a process executor" />
+
+<title>
+    
+    DAG | Me
+    
+</title>
+
+<link rel="canonical" href="http://localhost:1313/posts/dag/" />
+
+
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/assets/combined.min.a6824bbee0d90d5af09fed9b70395ce7076b615e315037455d903314e96ef91b.css" media="all">
+
+
+
+
+  </head>
+
+  
+
+  
+  
+  
+
+  <body class="auto">
+
+    <div class="content">
+      <header>
+        
+
+<div class="header">
+
+    
+
+    <h1 class="header-title">Me</h1>
+
+    <div class="flex">
+        
+
+        
+        
+        <p class="small ">
+            <a href="/">
+                /home
+            </a>
+        </p>
+        
+        <p class="small ">
+            <a href="/posts">
+                /posts
+            </a>
+        </p>
+        
+        <p class="small ">
+            <a href="/about">
+                /about
+            </a>
+        </p>
+        
+        
+    </div>
+
+    
+
+</div>
+      </header>
+
+      <main class="main">
+        
+
+
+
+
+<div class="breadcrumbs">
+    
+    <a href="/">Home</a>
+    <span class="breadcrumbs-separator"> > </span>
+    
+    <a href="/posts/">Posts</a>
+    <span class="breadcrumbs-separator"> > </span>
+    
+    <a class="breadcrumbs-current" href="/posts/dag/">DAG</a>
+</div>
+
+
+<div  class="autonumber" >
+
+  <div class="single-intro-container">
+
+    
+
+    <h1 class="single-title">DAG</h1>
+    
+    <p class="single-summary">A Directed Acyclic Graph in the wild</p>
+    
+
+    
+
+    <p class="single-readtime">
+      
+      
+      
+      <time datetime="2026-12-03T20:26:49-06:00">December 3, 2026</time>
+      
+
+      
+      &nbsp; · &nbsp;
+      9 min read
+      
+    </p>
+
+  </div>
+
+  
+
+  
+  
+
+  <div class="single-tags">
+    
+    <span>
+      <a href="http://localhost:1313/tags/go/">#Go</a>
+    </span>
+    
+    
+    <span>
+      <a href="http://localhost:1313/tags/dag/">#DAG</a>
+    </span>
+    
+    
+    <span>
+      <a href="http://localhost:1313/tags/json-dsl/">#JSON DSL</a>
+    </span>
+    
+    
+  </div>
+
+  
+  
+
+  
+
+  
+
+  
+
+  <div class="single-content">
+    <p>I recently read &ldquo;System Design Interview - Volume 1&rdquo;. Not because I am looking for a job, or want to interview at Big Tech where one may encounter interview problems like the ones described in the book. No, it was mostly out of curiosity. I&rsquo;ve been a developer for awhile and was wondering if there is anything in this book that is completely new to me. The answer is mostly no. However, if I was forced to explain something like consistent hashing under pressure, off the top of my head, it goes without saying that it would not go well. Regardless, it was an interesting read. I did learn useful techniques around breaking down large problems into smaller ones using a rough outline.</p>
+<p>One interesting thing that stood out to me was in the &ldquo;Design YouTube&rdquo; was the concept of how they use a DAG model for transcoding videos. I won&rsquo;t go into much detail other than to say that a lot goes into taking an uploaded video and then serving that to the broader internet. The syntax they used looks like this</p>
+<div class="highlight"><pre tabindex="0" style="color:#e5e5e5;background-color:#000;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-groovy" data-lang="groovy"><span style="display:flex;"><span>    task {
+</span></span><span style="display:flex;"><span>        name <span style="color:#0ff;font-weight:bold">&#34;download-input&#34;</span>
+</span></span><span style="display:flex;"><span>        type <span style="color:#0ff;font-weight:bold">&#34;Download&#34;</span>
+</span></span><span style="display:flex;"><span>        input {
+</span></span><span style="display:flex;"><span>            url config.<span style="color:#007f7f">url</span>
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        output {
+</span></span><span style="display:flex;"><span>            it -&gt;
+</span></span><span style="display:flex;"><span>                context.<span style="color:#007f7f">inputVideo</span> = it.<span style="color:#007f7f">file</span>
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        next <span style="color:#0ff;font-weight:bold">&#34;transcode&#34;</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    task {
+</span></span><span style="display:flex;"><span>        name <span style="color:#0ff;font-weight:bold">&#34;transcode&#34;</span>
+</span></span><span style="display:flex;"><span>        type <span style="color:#0ff;font-weight:bold">&#34;Transcode&#34;</span>
+</span></span><span style="display:flex;"><span>        input {
+</span></span><span style="display:flex;"><span>            input context.<span style="color:#007f7f">inputVideo</span>
+</span></span><span style="display:flex;"><span>            config config.<span style="color:#007f7f">transConfig</span>
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        output { it -&gt;
+</span></span><span style="display:flex;"><span>            context.<span style="color:#007f7f">file</span> = it.<span style="color:#007f7f">outputVideo</span>
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span></code></pre></div><p>This stood out to me because I&rsquo;ve been working in a system for the last two years whose core component is a DAG. Obviously, I don&rsquo;t know the implementation above, but aspects are similar. For example, there is the concept of &ldquo;next&rdquo;, &ldquo;name&rdquo;, and &ldquo;type&rdquo;. These are nodes. They have required attributes, like &ldquo;name&rdquo; and &ldquo;type&rdquo;, they take input, produce output and call the next node via &ldquo;next&rdquo;. In the implementation I&rsquo;ve been working in there is a concept of &ldquo;start&rdquo; and &ldquo;end&rdquo;. This is the first node and once the DAG has been fully traversed at least one node needs to tell the processor the traversal is complete.</p>
+<p>As I learned this pattern is very powerful. A list of tasks need to run in a certain order, they don&rsquo;t need (and probably shouldn&rsquo;t) to know about one another. In some ways this is similar to the &ldquo;Chain of Responsibility&rdquo; design pattern, but is more abstract in that you don&rsquo;t necessarily need custom code for every new thing. Since the list of work items is well defined and finite this structure works very well.</p>
+<p>The specific project I have been on, the DAG exists within an AWS Step Function. The usecase is there are around 30 or so micro services and they all have a responsibility in contributing to the final result. In this case, it is a credit card application. Instead of having these services talk to one another, the DAG acts as the intermediary, facilitating communication amongst the services. The flow is accepting an application id, and more or less passing that to the various services getting some bit of data back, then passing that data onto other services, so on and so forth. If the clients are all idempotent then this works really well. Thankfully that was the case. However, it still took me a long time to fully understand the approach. Possibly because it was my first endeavor into big enterprise software or because the approach was so novel to me or maybe because anytime you are dealing with a custom DSL there is a learning curve. In my case, it was some combination of all three. However, taking a step back from all the bells and whistles of the platform, the core idea of declaring nodes with actions, and traversing them isn&rsquo;t very difficult to grok. Even if you abstract it out into a custom DSL it still remains somewhat simple and in some cases interesting.</p>
+<p>Now before going any further, it should be acknowledged that there is a somewhat famous internet clip from a somewhat famous content creator where he elucidates the pitfalls of custom DSLs. He humorously pronounces JDLS as J-Diesel. The tool he is referring to and the tool I worked with, although not the same, coincidentally and perhaps even ironically are JSON DSLs. Although, on the team I was on we called it JSONlang, which if you read further will make more sense. I won&rsquo;t link the clip because it&rsquo;s hosted on YouTube and I promote mental health which is almost exclusively not found on social media. Anyway, it&rsquo;s funny and not hard to find if you&rsquo;re so inclined.</p>
+<p>Anyway, back to the entire point of this post. Creating the core MVP of this massive, increasingly complicated system is actually pretty simple. I want to emphasize MVP here because even with AI, recreating all the functionality, dev tooling, web interfaces is a massive feat. Not to mention that this functionality is just one step in a much larger process so even if we can create a line for line replica it would be useless since this is very much a solution that only works in a very specific context. At the core there are only 4 primary components to this system and they are outlined below.</p>
+<hr>
+<p>Node — the unit of work.<br>
+An interface with one meaningful method: Execute. Each node receives the shared ExecutionContext, does its work, and returns a NodeResult containing its output and optionally the name of the next node to run. Everything is a node — HTTP calls, conditionals, transforms, and any custom type registered.</p>
+<hr>
+<p>ExecutionContext — the shared process.<br>
+A map of nodeName → output that grows as the flow runs. Nodes write their output into it via Set and read prior nodes&rsquo; output via Resolve, which uses JSONPath (e.g. $.fetch_todo.title). It&rsquo;s the only way nodes communicate — there are no direct dependencies between node instances.</p>
+<hr>
+<p>Registry + FlowConfig — the wiring layer.<br>
+FlowConfig is a JSON description of the graph: which node is first, what type each node is, its params, and its next pointer (or done: true). The Registry maps type strings like &ldquo;HTTP_CALL&rdquo; to factory functions. NewEngine reads the config, calls the registry to build each node, validates that the graph is a DAG (no cycles, no dangling references), and produces a runnable Engine.</p>
+<hr>
+<p>Engine — the traversal.<br>
+A for loop that starts at startNode, calls Execute, stores the result in the context, then advances: if the node returned a dynamic NextNode (used by CONDITION for branching) it follows that; otherwise it follows the static next from config. It stops when it hits a node marked done: true or when there&rsquo;s no next to follow.</p>
+<hr>
+<p>The validation step in the Registry component is technically the only thing that makes this a DAG. In it there is a validation that runs an algorithm to verify there are no cycles. As the graph being built is directed the two most well known algorithms to run are Kahn&rsquo;s and Three-Color. Both have the same time complexity. There may be benefits to using one versus the other, but that is outside the scope of this post, and well above my paygrade. In my personal opinion, Kahn&rsquo;s is more straightforward, but your mileage may vary. It seems trivial, but ensuring there are no cycles is crucial. On small graphs it&rsquo;s relatively simple to ensure there are no cycles, but as they grow, sometimes spanning multiple files, and many conditionals it no longer becomes a matter of visual verification. However, this is hidden from the user.</p>
+<p>So what does this look like? Obviously it&rsquo;s going to be a JSON file, but in reality what is being built is an API. The goal is to provide an API that allows users to easily compose workflows. This is more or less a low or no code API.</p>
+<div class="highlight"><pre tabindex="0" style="color:#e5e5e5;background-color:#000;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="font-weight:bold">&#34;name&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;todo-pipeline&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="font-weight:bold">&#34;startNode&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;fetch_todo&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="font-weight:bold">&#34;nodes&#34;</span>: [
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;name&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;fetch_todo&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;type&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;HTTP_CALL&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;next&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;check_completed&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;params&#34;</span>: {
+</span></span><span style="display:flex;"><span>        <span style="font-weight:bold">&#34;url&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;https://jsonplaceholder.typicode.com/todos/$.input.id&#34;</span>,
+</span></span><span style="display:flex;"><span>        <span style="font-weight:bold">&#34;method&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;GET&#34;</span>,
+</span></span><span style="display:flex;"><span>        <span style="font-weight:bold">&#34;timeoutMs&#34;</span>: <span style="color:#ff0;font-weight:bold">5000</span>
+</span></span><span style="display:flex;"><span>      }
+</span></span><span style="display:flex;"><span>    },
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;name&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;check_completed&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;type&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;CONDITION&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;next&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;report_done&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;params&#34;</span>: {
+</span></span><span style="display:flex;"><span>        <span style="font-weight:bold">&#34;expression&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;fetch_todo[\&#34;completed\&#34;] == true&#34;</span>,
+</span></span><span style="display:flex;"><span>        <span style="font-weight:bold">&#34;ifTrue&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;report_done&#34;</span>,
+</span></span><span style="display:flex;"><span>        <span style="font-weight:bold">&#34;ifFalse&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;report_pending&#34;</span>
+</span></span><span style="display:flex;"><span>      }
+</span></span><span style="display:flex;"><span>    },
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;name&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;report_done&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;type&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;TRANSFORM&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;done&#34;</span>: <span style="color:#fff;font-weight:bold">true</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;params&#34;</span>: {
+</span></span><span style="display:flex;"><span>        <span style="font-weight:bold">&#34;mappings&#34;</span>: [
+</span></span><span style="display:flex;"><span>          { <span style="font-weight:bold">&#34;source_path&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;$.fetch_todo.title&#34;</span>, <span style="font-weight:bold">&#34;dest_path&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;title&#34;</span> },
+</span></span><span style="display:flex;"><span>          { <span style="font-weight:bold">&#34;source_path&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;$.fetch_todo.id&#34;</span>,    <span style="font-weight:bold">&#34;dest_path&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;id&#34;</span>    }
+</span></span><span style="display:flex;"><span>        ]
+</span></span><span style="display:flex;"><span>      }
+</span></span><span style="display:flex;"><span>    },
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;name&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;report_pending&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;type&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;TRANSFORM&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;done&#34;</span>: <span style="color:#fff;font-weight:bold">true</span>,
+</span></span><span style="display:flex;"><span>      <span style="font-weight:bold">&#34;params&#34;</span>: {
+</span></span><span style="display:flex;"><span>        <span style="font-weight:bold">&#34;mappings&#34;</span>: [
+</span></span><span style="display:flex;"><span>          { <span style="font-weight:bold">&#34;source_path&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;$.fetch_todo.title&#34;</span>, <span style="font-weight:bold">&#34;dest_path&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;title&#34;</span> },
+</span></span><span style="display:flex;"><span>          { <span style="font-weight:bold">&#34;source_path&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;$.fetch_todo.id&#34;</span>,    <span style="font-weight:bold">&#34;dest_path&#34;</span>: <span style="color:#0ff;font-weight:bold">&#34;id&#34;</span>    }
+</span></span><span style="display:flex;"><span>        ]
+</span></span><span style="display:flex;"><span>      }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>  ]
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>So there it is! A custom JSON DSL - a beloved enterprise pattern, subject of much ridicule and the butt of many jokes. People, including myself have often wondered why would anyone take the approach? I can&rsquo;t speak for the world at large, but in the project I have been involved in, the answer is regulation. One of these files represents a moment in time that may need to be referenced at a later date. Yes, I know there is version control and with a lot of digging one could almost certainly get the exact code that was ran at an exact timestamp. But what is easier, digging through git history or having a static file? A file has many benefits in this scenario such as a name. And if you name your files sensibly, it might be something like <code>someDAGVersion1.json</code>. As your files add more functionality, new files become <code>Version2</code> and <code>Version3</code> so on and so forth. If this is plugged into some larger process like an AWS step function, it becomes trivial to view the logs and see exactly which version of the DAG was executed for a given trace ID.</p>
+<p>However, a custom DSL is almost always a bad decision. Even the trivial example shown here is rigid and relies on user defined json paths. Imagine if you wanted to write a simple filter or map function? That would require a new node type with custom code. In addition, you lose all type safety so mistakes that would be caught at compilation time remain unfound. Even with the HTTP_CALL node, that assumes you&rsquo;re calling a REST endpoint. What if you&rsquo;re consuming GraphQL? It&rsquo;s a massive undertaking to take this approach and without constant refinement and care will easily grow into something that is a rat&rsquo;s nest of bugs and bad times. All of this, and we haven&rsquo;t even talked about the two most important things in all of application development and that is error handling and testing. Imagine the HTTP call fails or there is a timeout. What do you show the user? The DSL doesn&rsquo;t account for errors so the engine is forced to panic, showing the user a massive stack trace. So now, your low/no code API is showing very low level, code related errors. Speaking from experience, it&rsquo;s not a good place to be.</p>
+<p>Going back to JSONlang, if you&rsquo;re curious what the code looks like that runs this - you can find it <a href="https://github.com/michaelginalick/dep-executor">here</a></p>
+
+    
+  </div>
+
+  
+
+  
+  
+
+<div class="single-pagination">
+    <hr />
+
+    <div class="flex">
+
+        <div class="single-pagination-prev">
+            
+            <div class="single-pagination-container-prev">
+                <div class="single-pagination-text">←</div>
+                <div class="single-pagination-text">
+                    <a href="/posts/dont-kill-my-vibe/">
+                        Don&#39;t Kill My Vibe
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="single-pagination-next">
+            
+        </div>
+
+    </div>
+
+    <hr />
+</div>
+
+
+
+  
+
+  
+
+  
+  <div class="back-to-top">
+    <a href="#top">
+      back to top
+    </a>
+  </div>
+  
+
+</div>
+
+
+      </main>
+    </div>
+
+    <footer>
+      <p>Powered by
+    <a href="https://gohugo.io/">Hugo</a>
+    and
+    <a href="https://github.com/tomfran/typo">tomfran/typo</a>
+</p>
+
+
+    </footer>
+
+  </body>
+
+  <script>
+
+  function isAuto() {
+    return document.body.classList.contains("auto");
+  }
+
+  function setTheme() {
+    if (!isAuto()) {
+      return
+    }
+
+    document.body.classList.remove("auto");
+    let cls = "light";
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      cls = "dark";
+    }
+
+    document.body.classList.add(cls);
+  }
+
+  function invertBody() {
+    document.body.classList.toggle("dark");
+    document.body.classList.toggle("light");
+  }
+
+  if (isAuto()) {
+    window.matchMedia('(prefers-color-scheme: dark)').addListener(invertBody);
+  }
+
+  setTheme();
+
+</script>
+
+</html>
